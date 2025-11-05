@@ -221,7 +221,6 @@ class ArgumentList(metaclass=MetaArgumentList):
             _split_args[root][name] = v
 
         # Now populate the fields
-        print(_split_args)
         self._populate_arg(_split_args)
         return self
 

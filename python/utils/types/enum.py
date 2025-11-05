@@ -20,8 +20,6 @@ def str_to_enum(cls: type[_T], value: str) -> _T:
     """
     Get the enumeration from the string value
     """
-    print(cls)
-    print(cls.__members__.items())
     for name, v in cls.__members__.items():
         if name.lower() == value:
             return v
