@@ -15,7 +15,7 @@
 from .Argument import TypedArgument
 from argparse import ArgumentParser
 from copy import deepcopy
-from typing import Any, Optional
+from typing import Any, final, Optional, TypeVar
 
 
 # =============================================================================
@@ -64,6 +64,7 @@ class ArgumentList(metaclass=MetaArgumentList):
     """
 
     _SUBPARSER_KEY = "_subparser"
+    _Self = TypeVar("_Self", bound="ArgumentList")
 
     # =========================================================================
     # Initialization & quick utils
@@ -122,9 +123,26 @@ class ArgumentList(metaclass=MetaArgumentList):
         """
         return self._selected_sub
 
+    # -------------------------------------------------------------------------
+    def make_parser(self) -> ArgumentParser:
+        """
+        Initialize a new argument parser for this class
+
+        This function can be overriden to customize the parser arguments.
+        """
+        return ArgumentParser()
+
+    # -------------------------------------------------------------------------
+    def subparser_text(self) -> str:
+        """
+        Text to display in the help menu for the subparsers
+        """
+        return ""
+
     # =========================================================================
     # Parser building
     # =========================================================================
+    @final
     def generate_parser(
         self, parser: Optional[ArgumentParser] = None, root: str = ""
     ) -> ArgumentParser:
@@ -141,7 +159,7 @@ class ArgumentList(metaclass=MetaArgumentList):
         root: str
             The root namespace used for uniquely saving the argument
         """
-        _parser = parser if parser is not None else ArgumentParser()
+        _parser = parser if parser is not None else self.make_parser()
         _subparser = None
 
         # Go through all arguments to set up the parser
@@ -155,7 +173,9 @@ class ArgumentList(metaclass=MetaArgumentList):
             elif isinstance(desc, ArgumentList):
                 if _subparser is None:
                     _subparser = _parser.add_subparsers(
-                        dest=f"{root}/{ArgumentList._SUBPARSER_KEY}", required=True
+                        dest=f"{root}/{ArgumentList._SUBPARSER_KEY}",
+                        required=True,
+                        help=self.subparser_text(),
                     )
                 _sub = _subparser.add_parser(field)
                 desc.generate_parser(_sub, f"{root}/{field}")
@@ -169,7 +189,8 @@ class ArgumentList(metaclass=MetaArgumentList):
     # =========================================================================
     # Argument back propagation
     # =========================================================================
-    def parse_args(self) -> "ArgumentList":
+    @final
+    def parse_args(self: _Self) -> _Self:
         """
         Parse the args and return a populated object
 
@@ -205,6 +226,7 @@ class ArgumentList(metaclass=MetaArgumentList):
         return self
 
     # -------------------------------------------------------------------------
+    @final
     def _populate_arg(self, args: dict[str, dict[str, Any]], root: str = "") -> None:
         """
         Populate the fields of this list with the given arguments
@@ -213,7 +235,7 @@ class ArgumentList(metaclass=MetaArgumentList):
         _has_fields = root in args.keys()
 
         # Populate if a subparser is selected
-        if "_subparser" in args[root]:
+        if _has_fields and "_subparser" in args[root]:
             self._selected_sub = args[root][ArgumentList._SUBPARSER_KEY]
 
         # Populate all fields that comes

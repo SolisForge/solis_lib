@@ -4,7 +4,7 @@
 # Configuration file for this project
 # 
 # Author    Meltwin (github@meltwin.fr)
-# Date      19/10/2025 (created 18/10/2025)
+# Date      28/10/2025 (created 18/10/2025)
 # Version   1.0.0
 # Copyright Solis Forge | 2025 
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
@@ -20,4 +20,4 @@ find_package(solis_cmake REQUIRED)
 # )
 add_solis_python("solis.utils" python/utils)
 
-solis_package()
+solis_install()

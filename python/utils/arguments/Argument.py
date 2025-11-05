@@ -31,6 +31,7 @@ class TypedArgument(Generic[_T]):
         name: str,
         default: Optional[_T] = None,
         description: Optional[str] = None,
+        **kwargs,
     ):
         """
         Constructor of the Argument class.
@@ -54,6 +55,7 @@ class TypedArgument(Generic[_T]):
         self.root = ""
         if default is not None:
             self._value = default
+        self._arg_kwargs = kwargs
 
         # Define whether it is a positional or option argument
         self._positional = not self._name.startswith("-")
@@ -111,22 +113,30 @@ class TypedArgument(Generic[_T]):
         parser: ArgumentParser
             The parser instance to complete
         """
-        params = {
+        args = []
+        kwargs = {
+            **self._arg_kwargs,
             "type": self.type,
             "default": self.default,
             "help": self.desc,
-            "dest": f"{self.root}/{self.dest}",
         }
+
+        if self.is_positional:
+            args.append(f"{self.root}/{self.dest}")
+            kwargs["metavar"] = self.name
+        else:
+            args.append(self.name)
+            kwargs["dest"] = f"{self.root}/{self.dest}"
 
         # For boolean, special store true
         if self.type is bool:
-            params["action"] = "store_true"
-            params["default"] = False
-            params.pop("type")
+            kwargs["action"] = "store_true"
+            kwargs["default"] = False
+            kwargs.pop("type")
 
         parser.add_argument(
-            self.name,
-            **params,
+            *args,
+            **kwargs,
         )
 
 
