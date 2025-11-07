@@ -14,12 +14,6 @@ import logging
 
 
 class ColoredFormatter(logging.Formatter):
-
-    def __init__(
-        self, fmt=None, datefmt=None, style="%", validate=True, *, defaults=None
-    ):
-        super().__init__(fmt, datefmt, style, validate, defaults=defaults)
-
     FORMATS = {
         logging.DEBUG: Fore.LIGHTBLACK_EX,
         logging.INFO: Fore.WHITE,
@@ -28,6 +22,7 @@ class ColoredFormatter(logging.Formatter):
         logging.CRITICAL: Back.MAGENTA + Style.BRIGHT,
     }
 
+    # -------------------------------------------------------------------------
     def format(self, record):
         return (
             ColoredFormatter.FORMATS[record.levelno]
