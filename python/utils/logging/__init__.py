@@ -10,5 +10,6 @@
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
 from .colored import ColoredFormatter
+from .levels import LogLevel
 
-__all__ = ["ColoredFormatter"]
+__all__ = ["ColoredFormatter", "LogLevel"]
