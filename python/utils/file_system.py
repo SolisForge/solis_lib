@@ -39,7 +39,7 @@ SYSTEM_TYPE = SystemType.get_system()
 
 
 # =============================================================================
-def local_data_dir() -> Path:
+def app_data_dir() -> Path:
     """
     Return the user's app data directory.
 
@@ -54,7 +54,7 @@ def local_data_dir() -> Path:
             return Path.home().joinpath(".local", "share")
         case _:
             raise NotImplementedError(
-                f"{SYSTEM_TYPE} is unsupported for function {local_data_dir.__name__}"
+                f"{SYSTEM_TYPE} is unsupported for function {app_data_dir.__name__}"
             )
 
 
@@ -69,10 +69,10 @@ def config_data_dir() -> Path:
     """
     match SYSTEM_TYPE:
         case SystemType.WINDOWS:
-            return Path.home().joinpath("AppData", "Local")
+            return Path.home().joinpath("AppData", "Roaming")
         case SystemType.LINUX:
             return Path.home().joinpath(".config")
         case _:
             raise NotImplementedError(
-                f"{SYSTEM_TYPE} is unsupported for function {local_data_dir.__name__}"
+                f"{SYSTEM_TYPE} is unsupported for function {config_data_dir.__name__}"
             )
