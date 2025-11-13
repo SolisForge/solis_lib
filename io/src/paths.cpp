@@ -24,24 +24,22 @@ std::filesystem::path home_directory() {
 #endif
 }
 
-std::filesystem::path app_data_dir(std::string_view &app_name) {
+std::filesystem::path app_data_dir() {
   auto root = home_directory();
 #if WIN32
-  root = root.append("AppData").append("Local");
+  return root.append("AppData").append("Local");
 #else
-  root = root.append(".local").append("share");
+  return root.append(".local").append("share");
 #endif
-  return root.append(app_name);
 }
 
-std::filesystem::path app_config_dir(std::string_view &app_name) {
+std::filesystem::path app_config_dir() {
   auto root = home_directory();
 #if WIN32
-  root.append("AppData").append("Roaming");
+  return root.append("AppData").append("Roaming");
 #else
-  root.append(".config");
+  return root.append(".config");
 #endif
-  return root.append(app_name);
 }
 
 } // namespace solis

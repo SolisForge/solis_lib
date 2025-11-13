@@ -23,15 +23,29 @@ std::filesystem::path home_directory();
 
 /**
  * @brief Get the directory where to store application data
+ */
+std::filesystem::path app_data_dir();
+
+/**
+ * @brief Get the directory where to store application data
  * @param app_name the name of the current application
  */
-std::filesystem::path app_data_dir(std::string_view &app_name);
+inline std::filesystem::path app_data_dir(std::string_view &app_name) {
+  return app_data_dir().append(app_name);
+}
+
+/**
+ * @brief Get the directory where to store application configurations
+ */
+std::filesystem::path app_config_dir();
 
 /**
  * @brief Get the directory where to store application configurations
  * @param app_name the name of the current application
  */
-std::filesystem::path app_config_dir(std::string_view &app_name);
+inline std::filesystem::path app_config_dir(std::string_view &app_name) {
+  return app_config_dir().append(app_name);
+}
 
 } // namespace solis
 

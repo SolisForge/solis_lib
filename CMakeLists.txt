@@ -23,6 +23,7 @@ add_solis_library( utils
 add_solis_library( io
     DIRECTORIES "io/src"
     INCLUDES "io/include"
+    DEPENDS utils
     SHARED
 )
 add_solis_python("solis.utils" python/utils)
