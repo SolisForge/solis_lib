@@ -42,5 +42,24 @@ void test_buffered_reading() {
   }
 }
 
+void test_buffered_writing() {
+  std::stringstream ss;
+  auto output = solis::BufferedOutputStream<4>(ss);
+
+  for (size_t i = 0; i < 3; i++) {
+    output.get_buffer()[0] = '1' + 4 * i;
+    output.get_buffer()[1] = '2' + 4 * i;
+    output.get_buffer()[2] = '3' + 4 * i;
+    output.get_buffer()[3] = '4' + 4 * i;
+
+    output.write(4);
+  }
+  std::cout << "Output: \"" << ss.str() << "\" with size " << ss.str().length()
+            << std::endl;
+}
+
 // ============================================================================
-int main(int argc, char **argv) { test_buffered_reading(); }
+int main(int argc, char **argv) {
+  test_buffered_reading();
+  test_buffered_writing();
+}
