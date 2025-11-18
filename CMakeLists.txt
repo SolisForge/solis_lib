@@ -4,7 +4,7 @@
 # Configuration file for this project
 # 
 # Author    Meltwin (github@meltwin.fr)
-# Date      13/11/2025 (created 18/10/2025)
+# Date      18/11/2025 (created 18/10/2025)
 # Version   1.0.0
 # Copyright Solis Forge | 2025 
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
@@ -42,5 +42,10 @@ add_solis_library( io
 # -----------------------------------------------------------------------------
 add_solis_python("solis.utils" python/utils)
 add_solis_python("solis.resources" python/resources)
+
+add_solis_executable(test 
+    FILES tests/test_buffered_stream.cpp
+    DEPENDS io
+)
 
 solis_install()

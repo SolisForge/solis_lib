@@ -12,6 +12,8 @@
 #ifndef SOLIS_LIB_BUFFERED_STREAM_HPP
 #define SOLIS_LIB_BUFFERED_STREAM_HPP
 
+#include <cstring>
+#include <iostream>
 #include <istream>
 
 namespace solis {
@@ -41,7 +43,7 @@ template <int _BUFFER_SIZE> struct BufferedStreamBase {
    */
   inline char *get_buffer() {
     if (_buffer_ptr == nullptr) {
-      _buffer_ptr = new char[_BUFFER_SIZE];
+      _buffer_ptr = new char[_BUFFER_SIZE + 1];
       _own_buffer = true;
     }
     return _buffer_ptr;
@@ -61,12 +63,12 @@ template <int _BUFFER_SIZE> struct BufferedStreamBase {
   /**
    * @brief Open the stream to be ready to read or write
    */
-  virtual void open() = 0;
+  virtual void open(){};
 
   /**
    * @brief Close the stream cleanly
    */
-  virtual void close() = 0;
+  virtual void close(){};
 
 protected:
   char *_buffer_ptr = nullptr;
@@ -158,10 +160,18 @@ struct BufferedInputStream : public BufferedInputStreamBase<_BUFFER_SIZE> {
   // Input specific methods
   // --------------------------------------------------------------------------
 
+  void open() override {}
+  void close() override {}
+
   bool eos() override { return _stream.eof(); }
 
   int read() override {
-    return _stream.readsome(this->get_buffer(), _BUFFER_SIZE);
+    _stream.read(this->get_buffer(), _BUFFER_SIZE);
+    auto n_read = _stream.gcount();
+    if (n_read != _BUFFER_SIZE) {
+      this->get_buffer()[n_read] = '\0';
+    }
+    return n_read;
   };
 
 protected:
