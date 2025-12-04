@@ -63,12 +63,12 @@ template <int _BUFFER_SIZE> struct BufferedStreamBase {
   /**
    * @brief Open the stream to be ready to read or write
    */
-  virtual void open(){};
+  virtual void open() {};
 
   /**
    * @brief Close the stream cleanly
    */
-  virtual void close(){};
+  virtual void close() {};
 
 protected:
   char *_buffer_ptr = nullptr;
@@ -90,7 +90,7 @@ struct BufferedInputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
    *
    * @param out_buffer the output buffer to write the bytes in
    */
-  BufferedInputStreamBase<>(char *in_buffer = nullptr)
+  BufferedInputStreamBase(char *in_buffer = nullptr)
       : BufferedStreamBase<_BUFFER_SIZE>(in_buffer) {}
 
   /**
@@ -124,7 +124,7 @@ struct BufferedOutputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
    *
    * @param out_buffer the input buffer to read from
    */
-  BufferedOutputStreamBase<>(char *in_buffer = nullptr)
+  BufferedOutputStreamBase(char *in_buffer = nullptr)
       : BufferedStreamBase<_BUFFER_SIZE>(in_buffer) {}
 
   /**
@@ -153,7 +153,7 @@ struct BufferedInputStream : public BufferedInputStreamBase<_BUFFER_SIZE> {
    * @param stream the stream to read from
    * @param out_buffer the output buffer to dump the bytes into
    */
-  BufferedInputStream<>(std::istream &stream, char *in_buffer = nullptr)
+  BufferedInputStream(std::istream &stream, char *in_buffer = nullptr)
       : BufferedInputStreamBase<_BUFFER_SIZE>(in_buffer), _stream(stream) {}
 
   // --------------------------------------------------------------------------
@@ -194,7 +194,7 @@ struct BufferedOutputStream : BufferedOutputStreamBase<_BUFFER_SIZE> {
    * @param stream the stream to write to
    * @param out_buffer the input buffer to read from
    */
-  BufferedOutputStream<>(std::ostream &stream, char *out_buffer = nullptr)
+  BufferedOutputStream(std::ostream &stream, char *out_buffer = nullptr)
       : BufferedOutputStreamBase<_BUFFER_SIZE>(out_buffer), _stream(stream) {}
 
   // --------------------------------------------------------------------------
