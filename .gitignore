@@ -43,3 +43,4 @@
 build
 install
 .cache
+**/__pycache__/

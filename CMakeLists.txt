@@ -4,7 +4,7 @@
 # Configuration file for this project
 # 
 # Author    Meltwin (github@meltwin.fr)
-# Date      18/11/2025 (created 18/10/2025)
+# Date      12/12/2025 (created 04/12/2025)
 # Version   1.0.0
 # Copyright Solis Forge | 2025 
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
@@ -21,7 +21,7 @@ set(CMAKE_CXX_STANDARD 17)
 find_package(fmt)
 add_solis_library( utils
     DIRECTORIES "utils/src"
-    INCLUDES "utils/include"
+    PUBLIC_HEADER "utils/include"
     DEPENDS fmt::fmt
     SHARED
 )
@@ -32,7 +32,7 @@ add_solis_library( utils
 find_package(ZLIB)
 add_solis_library( io
     DIRECTORIES "io/src"
-    INCLUDES "io/include"
+    PUBLIC_HEADER "io/include"
     DEPENDS utils ZLIB::ZLIB
     SHARED
 )
@@ -43,9 +43,10 @@ add_solis_library( io
 add_solis_python("solis.utils" python/utils)
 add_solis_python("solis.resources" python/resources)
 
-add_solis_executable(test 
+add_solis_test(buffered_stream CPP
     FILES tests/test_buffered_stream.cpp
     DEPENDS io
 )
+
 
 solis_install()
