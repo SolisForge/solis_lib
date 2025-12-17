@@ -12,7 +12,7 @@
 #ifndef SOLIS_LIB_ERRORS_COMMON_HPP
 #define SOLIS_LIB_ERRORS_COMMON_HPP
 
-#include "solis_lib/utils/types.hpp"
+#include "solis/utils/types.hpp"
 #include <exception>
 #include <fmt/format.h>
 #include <string>
@@ -26,9 +26,9 @@ namespace solis {
  * It takes a string as input to allow for fmt::format usage.
  */
 struct SolisError : std::exception {
-  SolisError(std::string in) : error_msg(in) {}
-  SolisError(const char *in) : error_msg(std::string(in)) {}
-  const char *what() const noexcept { return error_msg.c_str(); }
+  explicit SolisError(const std::string &in) : error_msg(in) {}
+  explicit SolisError(const char *in) : error_msg(std::string(in)) {}
+  const char *what() const noexcept override { return error_msg.c_str(); }
 
 protected:
   const std::string error_msg;
@@ -41,7 +41,7 @@ protected:
  */
 struct FileNotFoundError : SolisError {
   sconstchar MSG_FORMAT{"Unknown file \"{:s}\"!"};
-  FileNotFoundError(const char *filename)
+  explicit FileNotFoundError(const char *filename)
       : SolisError(fmt::format(MSG_FORMAT, filename)) {}
 };
 

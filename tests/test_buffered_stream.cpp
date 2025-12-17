@@ -10,7 +10,7 @@
 //           Distributed under MIT License (https://opensource.org/licenses/MIT)
 // ============================================================================
 
-#include "solis_lib/io/buffered_stream.hpp"
+#include "solis/io/buffered_stream.hpp"
 #include <cstring>
 #include <iostream>
 #include <sstream>
@@ -46,11 +46,12 @@ void test_buffered_writing() {
   std::stringstream ss;
   auto output = solis::BufferedOutputStream<4>(ss);
 
+  auto buffer = output.get_buffer();
   for (size_t i = 0; i < 3; i++) {
-    output.get_buffer()[0] = '1' + 4 * i;
-    output.get_buffer()[1] = '2' + 4 * i;
-    output.get_buffer()[2] = '3' + 4 * i;
-    output.get_buffer()[3] = '4' + 4 * i;
+    buffer[0] = '1' + static_cast<char>(4 * i);
+    buffer[1] = '2' + static_cast<char>(4 * i);
+    buffer[2] = '3' + static_cast<char>(4 * i);
+    buffer[3] = '4' + static_cast<char>(4 * i);
 
     output.write(4);
   }

@@ -9,10 +9,9 @@
 // Copyright Solis Forge | 2025
 //           Distributed under MIT License (https://opensource.org/licenses/MIT)
 // ============================================================================
-#include "solis_lib/io/paths.hpp"
+#include "solis/io/paths.hpp"
 #include <cstdlib>
 #include <filesystem>
-#include <string_view>
 
 namespace solis {
 

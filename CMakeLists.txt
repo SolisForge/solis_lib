@@ -18,7 +18,7 @@ set(CMAKE_CXX_STANDARD 17)
 # -----------------------------------------------------------------------------
 # General utilities shared library
 # -----------------------------------------------------------------------------
-find_package(fmt)
+register_dependency(fmt)
 add_solis_library( utils
     DIRECTORIES "utils/src"
     PUBLIC_HEADER "utils/include"
@@ -29,7 +29,7 @@ add_solis_library( utils
 # -----------------------------------------------------------------------------
 # File IO library
 # -----------------------------------------------------------------------------
-find_package(ZLIB)
+register_dependency(ZLIB)
 add_solis_library( io
     DIRECTORIES "io/src"
     PUBLIC_HEADER "io/include"

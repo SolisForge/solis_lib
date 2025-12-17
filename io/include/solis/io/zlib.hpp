@@ -29,8 +29,8 @@
 
 // Solis imports
 // ============================================================================
-#include "solis_lib/io/buffered_stream.hpp"
-#include "solis_lib/utils/errors.hpp"
+#include "solis/io/buffered_stream.hpp"
+#include "solis/utils/errors.hpp"
 
 namespace solis {
 
@@ -44,7 +44,7 @@ namespace solis {
  */
 struct ZLibError : SolisError {
   sconstchar MSG_FORMAT{"ZLib failed with code {:d} ({:s}: {:s})!"};
-  ZLibError(int8_t err_code, const char *msg)
+  ZLibError(int err_code, const char *msg)
       : SolisError(
             fmt::format(MSG_FORMAT, err_code, code2char(err_code), msg)) {}
 
@@ -54,7 +54,7 @@ struct ZLibError : SolisError {
    * @param code the ZLIB error code
    * @return a corresponding human-readable string
    */
-  static constexpr const char *code2char(int8_t code) {
+  static constexpr const char *code2char(int code) {
     switch (code) {
     case Z_OK:
       return "OK";
@@ -83,19 +83,20 @@ struct ZLibError : SolisError {
 // ============================================================================
 
 /**
+ * @brief Compression algorithm supported by Zlib
+ *
+ */
+enum class CompressionAlgo : int8_t {
+  ALGO_ZLIB = MAX_WBITS,
+  ALGO_DEFLATE = -MAX_WBITS,
+  ALGO_GZIP = MAX_WBITS | 16
+};
+
+/**
  * @brief Functions to read from and write in compressed files with the Zlib
  * library.
  */
 struct ZLibProcessor {
-  /**
-   * @brief Compression algorithm supported by Zlib
-   *
-   */
-  enum CompressionAlgo : int8_t {
-    ALGO_ZLIB = MAX_WBITS,
-    ALGO_DEFLATE = -MAX_WBITS,
-    ALGO_GZIP = MAX_WBITS | 16
-  };
 
   /**
    * @brief Read from a compressed stream and export it in the output buffer
@@ -107,7 +108,7 @@ struct ZLibProcessor {
   template <int _INPUT_SIZE, int _OUTPUT_SIZE>
   static void uncompress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
                          BufferedOutputStreamBase<_OUTPUT_SIZE> &s2,
-                         CompressionAlgo format = ALGO_GZIP);
+                         CompressionAlgo format = CompressionAlgo::ALGO_GZIP);
 
   /**
    * @brief Read from a uncompressed stream and export its compressed equivalent
@@ -122,7 +123,7 @@ struct ZLibProcessor {
   static void compress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
                        BufferedOutputStreamBase<_OUTPUT_SIZE> &s2,
                        unsigned char level = 6,
-                       CompressionAlgo format = ALGO_GZIP);
+                       CompressionAlgo format = CompressionAlgo::ALGO_GZIP);
 };
 
 } // namespace solis

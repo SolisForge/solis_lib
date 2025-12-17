@@ -9,8 +9,8 @@
 // Copyright Solis Forge | 2025
 //           Distributed under MIT License (https://opensource.org/licenses/MIT)
 // ============================================================================
-#include "solis_lib/io/zlib.hpp"
-#include "solis_lib/utils/errors.hpp"
+#include "solis/io/zlib.hpp"
+#include "solis/utils/errors.hpp"
 
 namespace solis {
 
@@ -38,8 +38,7 @@ void ZLibProcessor::uncompress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
   z_stream strm = new_zstream();
   try {
     // Open and initialize streams
-    int ret = inflateInit2(&strm, format);
-    // int ret = inflateInit(&strm);
+    auto ret = inflateInit2(&strm, static_cast<int>(format));
     if (ret != Z_OK)
       throw ZLibError(ret, strm.msg);
     s1.open();
@@ -60,12 +59,8 @@ void ZLibProcessor::uncompress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
         strm.next_out = s2.get_buffer();
         ret = inflate(&strm, Z_NO_FLUSH);
 
-        switch (ret) {
-        case Z_NEED_DICT:
-        case Z_DATA_ERROR:
-        case Z_MEM_ERROR:
+        if (ret == Z_NEED_DICT || ret == Z_DATA_ERROR || ret == Z_MEM_ERROR)
           throw ZLibError(ret, strm.msg);
-        }
 
         // Write uncompressed bytes to output stream
         unsigned int have = _OUTPUT_SIZE - strm.avail_out;
@@ -77,16 +72,16 @@ void ZLibProcessor::uncompress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
     (void)inflateEnd(&strm);
     s1.close();
     s2.close();
-  } catch (const FileIOError e) {
+  } catch (const FileIOError &) {
     (void)inflateEnd(&strm);
     s1.close();
     s2.close();
-    throw e;
-  } catch (const ZLibError e) {
+    throw;
+  } catch (const ZLibError &) {
     (void)inflateEnd(&strm);
     s1.close();
     s2.close();
-    throw e;
+    throw;
   }
 }
 
@@ -100,8 +95,8 @@ void ZLibProcessor::compress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
   z_stream strm = new_zstream();
   try {
     // Open and initialize streams
-    int ret = deflateInit2(&strm, level, Z_DEFLATED, format, MAX_MEM_LEVEL,
-                           Z_DEFAULT_STRATEGY);
+    auto ret = deflateInit2(&strm, level, Z_DEFLATED, static_cast<int>(format),
+                            MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
     if (ret != Z_OK)
       throw ZLibError(ret, strm.msg);
     s1.open();
@@ -122,12 +117,9 @@ void ZLibProcessor::compress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
         strm.avail_out = _OUTPUT_SIZE;
         strm.next_out = s2.get_buffer();
         ret = deflate(&strm, flush);
-        switch (ret) {
-        case Z_NEED_DICT:
-        case Z_DATA_ERROR:
-        case Z_MEM_ERROR:
+
+        if (ret == Z_NEED_DICT || ret == Z_DATA_ERROR || ret == Z_MEM_ERROR)
           throw ZLibError(ret, strm.msg);
-        }
 
         // Write uncompressed bytes to output stream
         unsigned int have = _OUTPUT_SIZE - strm.avail_out;
@@ -138,16 +130,16 @@ void ZLibProcessor::compress(BufferedInputStreamBase<_INPUT_SIZE> &s1,
     (void)deflateEnd(&strm);
     s1.close();
     s2.close();
-  } catch (const FileIOError e) {
+  } catch (const FileIOError &) {
     (void)deflateEnd(&strm);
     s1.close();
     s2.close();
-    throw e;
-  } catch (const ZLibError e) {
+    throw;
+  } catch (const ZLibError &) {
     (void)deflateEnd(&strm);
     s1.close();
     s2.close();
-    throw e;
+    throw;
   }
 }
 

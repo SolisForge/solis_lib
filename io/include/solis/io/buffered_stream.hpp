@@ -21,11 +21,13 @@ namespace solis {
 constexpr int DEFAULT_BUFFER_SIZE{16384};
 
 // ============================================================================
+// Stream base
+// ============================================================================
 
 template <int _BUFFER_SIZE> struct BufferedStreamBase {
 
   BufferedStreamBase() = default;
-  BufferedStreamBase(char *buffer) : _buffer_ptr(buffer) {}
+  explicit BufferedStreamBase(char *buffer) : _buffer_ptr(buffer) {}
 
   ~BufferedStreamBase() {
     close();
@@ -63,14 +65,14 @@ template <int _BUFFER_SIZE> struct BufferedStreamBase {
   /**
    * @brief Open the stream to be ready to read or write
    */
-  virtual void open() {};
+  virtual void open() { /* Do nothing by default */ };
 
   /**
    * @brief Close the stream cleanly
    */
-  virtual void close() {};
+  virtual void close() { /* Do nothing by default */ };
 
-protected:
+private:
   char *_buffer_ptr = nullptr;
   bool _own_buffer = false;
 };
@@ -90,7 +92,7 @@ struct BufferedInputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
    *
    * @param out_buffer the output buffer to write the bytes in
    */
-  BufferedInputStreamBase(char *in_buffer = nullptr)
+  explicit BufferedInputStreamBase(char *in_buffer = nullptr)
       : BufferedStreamBase<_BUFFER_SIZE>(in_buffer) {}
 
   /**
@@ -106,7 +108,7 @@ struct BufferedInputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
    *
    * @return the number of read bytes
    */
-  virtual int read() = 0;
+  virtual std::size_t read() = 0;
 };
 
 // ============================================================================
@@ -124,7 +126,7 @@ struct BufferedOutputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
    *
    * @param out_buffer the input buffer to read from
    */
-  BufferedOutputStreamBase(char *in_buffer = nullptr)
+  explicit BufferedOutputStreamBase(char *in_buffer = nullptr)
       : BufferedStreamBase<_BUFFER_SIZE>(in_buffer) {}
 
   /**
@@ -136,6 +138,8 @@ struct BufferedOutputStreamBase : public BufferedStreamBase<_BUFFER_SIZE> {
   virtual void write(int n_bytes) = 0;
 };
 
+// ============================================================================
+// Stream implementation for std::istream & std::ostream
 // ============================================================================
 
 /**
@@ -153,19 +157,16 @@ struct BufferedInputStream : public BufferedInputStreamBase<_BUFFER_SIZE> {
    * @param stream the stream to read from
    * @param out_buffer the output buffer to dump the bytes into
    */
-  BufferedInputStream(std::istream &stream, char *in_buffer = nullptr)
+  explicit BufferedInputStream(std::istream &stream, char *in_buffer = nullptr)
       : BufferedInputStreamBase<_BUFFER_SIZE>(in_buffer), _stream(stream) {}
 
   // --------------------------------------------------------------------------
   // Input specific methods
   // --------------------------------------------------------------------------
 
-  void open() override {}
-  void close() override {}
-
   bool eos() override { return _stream.eof(); }
 
-  int read() override {
+  std::size_t read() override {
     _stream.read(this->get_buffer(), _BUFFER_SIZE);
     auto n_read = _stream.gcount();
     if (n_read != _BUFFER_SIZE) {
@@ -194,7 +195,8 @@ struct BufferedOutputStream : BufferedOutputStreamBase<_BUFFER_SIZE> {
    * @param stream the stream to write to
    * @param out_buffer the input buffer to read from
    */
-  BufferedOutputStream(std::ostream &stream, char *out_buffer = nullptr)
+  explicit BufferedOutputStream(std::ostream &stream,
+                                char *out_buffer = nullptr)
       : BufferedOutputStreamBase<_BUFFER_SIZE>(out_buffer), _stream(stream) {}
 
   // --------------------------------------------------------------------------
