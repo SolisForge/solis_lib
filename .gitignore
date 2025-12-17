@@ -43,4 +43,5 @@
 build
 install
 .cache
+.vscode
 **/__pycache__/
