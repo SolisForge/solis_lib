@@ -15,6 +15,8 @@ project(solis_lib)
 find_package(solis_cmake REQUIRED)
 set(CMAKE_CXX_STANDARD 17)
 
+solis_namespace(_prjns SET "solis")
+
 # -----------------------------------------------------------------------------
 # General utilities shared library
 # -----------------------------------------------------------------------------
