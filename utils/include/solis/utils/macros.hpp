@@ -41,8 +41,9 @@
 // ----------------------------------------------------------------------------
 // For each implementation (2 arg)
 // ----------------------------------------------------------------------------
-#define FOR_EACH2(macro, ...)                                                  \
-  __VA_OPT__(EXPAND(FOR_EACH2_HELPER(macro, __VA_ARGS__)))
+#define FOR_EACH2(macro, fixed, ...)                                           \
+  __VA_OPT__(EXPAND(FOR_EACH2_HELPER(macro, fixed, __VA_ARGS__)))
 #define FOR_EACH2_HELPER(macro, fixed, var, ...)                               \
-  macro(fixed, var) __VA_OPT__(FOR_EACH_AGAIN PARENS(macro, fixed, __VA_ARGS__))
+  macro(fixed, var)                                                            \
+      __VA_OPT__(FOR_EACH2_AGAIN PARENS(macro, fixed, __VA_ARGS__))
 #define FOR_EACH2_AGAIN() FOR_EACH2_HELPER
