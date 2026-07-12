@@ -11,5 +11,6 @@
 # =============================================================================
 from .colored import ColoredFormatter
 from .levels import LogLevel
+from .utils import pretty_error
 
-__all__ = ["ColoredFormatter", "LogLevel"]
+__all__ = ["ColoredFormatter", "LogLevel", "pretty_error"]
